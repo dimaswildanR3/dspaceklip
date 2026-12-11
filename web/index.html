@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050b14" />
+  <title>dspaceklip — Cinema AI Clipper</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261208c" />
+</head>
+<body>
+  <div class="aurora-bg" aria-hidden="true"></div>
+
+  <!-- Minimal Translucent Cinema Top Bar -->
+  <header class="cn-header">
+    <div class="cn-header-inner">
+      <a href="/" class="cn-brand" style="text-decoration:none;">
+        <div class="cn-aperture" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div class="cn-brand-copy">
+          <span class="cn-brand-name">dspaceklip</span>
+          <span class="cn-brand-sub">AI CINEMA CLIPPER</span>
+        </div>
+      </a>
+
+      <nav class="cn-nav" aria-label="Menu utama">
+        <button type="button" class="cn-nav-link active" data-tab="create" id="navCreate">
+          <span>Studio</span>
+        </button>
+        <button type="button" class="cn-nav-link" data-tab="clips" id="navClips">
+          <span>Klip Saya</span>
+          <span class="cn-nav-count" id="clipCountBadge">0</span>
+        </button>
+        <button type="button" class="cn-nav-link" data-tab="topup" id="navTopup">
+          <span>Top Up</span>
+        </button>
+        <button type="button" class="cn-nav-link hidden" data-tab="admin" id="navAdmin">
+          <span>Panel Admin</span>
+          <span class="cn-nav-count amber hidden" id="adminPendingBadge">0</span>
+        </button>
+      </nav>
+
+      <div class="cn-header-right">
+        <button type="button" class="cn-credit-pill" id="btnOpenTopup" title="Lihat saldo &amp; beli kredit">
+          <span class="cn-pulse"></span>
+          <span id="headerCreditText">Memuat...</span>
+        </button>
+        <button type="button" class="cn-topup-btn hidden" id="btnHeaderTopup">+ Top Up</button>
+        <span class="cn-user-chip desktop-only" id="headerUserChip">User</span>
+        <button type="button" class="cn-logout-btn" id="btnLogout" title="Keluar akun">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="cn-shell">
+    <!-- TAB 1: STUDIO BUAT KLIP -->
+    <section id="tabCreate" class="cn-flow">
+      <!-- Centered Command Search Hero -->
+      <div class="cn-command-hero">
+        <div class="cn-kicker">
+          <span class="cn-kicker-dot"></span>
+          <span>3 KLIP OTOMATIS &bull; MOMEN TERBAIK &bull; FOKUS PEMBICARA AKTIF</span>
+        </div>
+        <h1 class="cn-headline">Potong Momen Terbaik <span>Tanpa Ribet</span></h1>
+
+        <div class="cn-url-pill">
+          <div class="cn-url-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+          </div>
+          <input
+            type="url"
+            id="youtubeUrlInput"
+            class="cn-url-input"
+            placeholder="Tempel link YouTube di sini (https://www.youtube.com/watch?v=...)"
+            autocomplete="off"
+          />
+          <button type="button" class="cn-btn-load" id="btnFetchPreview">Muat Video</button>
+        </div>
+      </div>
+
+      <!-- Horizontal Cinema Filmstrip Video Preview -->
+      <div class="cn-glass cn-filmstrip" id="filmstripPreview">
+        <div class="cn-thumb-box" id="thumbWrap">
+          <div class="cn-thumb-placeholder" id="thumbEmpty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
+            <span>Preview Video</span>
+          </div>
+          <img id="previewThumb" class="hidden" alt="Thumbnail video" />
+          <span class="cn-dur-badge hidden" id="previewDuration">--:--</span>
+        </div>
+        <div class="cn-filmstrip-info">
+          <div class="cn-filmstrip-top">
+            <span class="cn-tag-teal">Sumber Video</span>
+            <span class="cn-cache-badge hidden" id="cacheTag">&#10003; Cache siap (proses cepat)</span>
+          </div>
+          <div class="cn-video-title" id="previewTitle">Belum ada video YouTube dipilih</div>
+          <div class="cn-video-channel" id="previewChannel">Tempel URL YouTube di atas lalu klik Muat Video untuk melihat detail</div>
+          <div class="cn-filmstrip-actions">
+            <button type="button" class="cn-ghost-link" id="btnToggleSlice">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+              Pilih bagian video (opsional)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional Time Slice Drawer -->
+      <div class="cn-glass cn-drawer" id="sliceDrawer">
+        <div class="cn-drawer-item">
+          <label for="clipStartMin">Mulai (mm:ss)</label>
+          <input type="text" id="clipStartMin" class="cn-mini-input" placeholder="00:00" />
+        </div>
+        <div class="cn-drawer-item">
+          <label for="clipEndMin">Sampai (mm:ss)</label>
+          <input type="text" id="clipEndMin" class="cn-mini-input" placeholder="Akhir" />
+        </div>
+        <span class="cn-muted-note">Kosongkan agar AI memindai seluruh durasi video.</span>
+      </div>
+
+      <!-- PANEL 1: Arahan AI -->
+      <section class="cn-glass cn-panel">
+        <div class="cn-panel-head">
+          <div class="cn-panel-title">
+            <span class="cn-icon-badge teal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+            </span>
+            <div>
+              <h2>Instruksi AI</h2>
+              <p>Arahkan Gemini untuk fokus pada topik atau momen tertentu (opsional)</p>
+            </div>
+          </div>
+          <span class="cn-tag-amber">Prioritas Tinggi</span>
+        </div>
+
+        <textarea
+          id="aiInstruction"
+          class="cn-textarea"
+          maxlength="500"
+          placeholder="Tulis apa yang mau diambil atau dihindari (misal: fokus cerita paling menegangkan, hook bikin penasaran, hindari basa-basi awal)"
+        ></textarea>
+
+        <div class="cn-chips-line" id="recentChipsRow">
+          <span class="cn-chips-title">Terakhir:</span>
+        </div>
+        <div class="cn-chips-line" id="exampleChipsRow">
+          <span class="cn-chips-title">Preset:</span>
+          <button type="button" class="cn-chip" data-prompt="Fokus hook yang menarik dan momen paling lucu">Hook menarik &amp; lucu</button>
+          <button type="button" class="cn-chip" data-prompt="Fokus edukasi, insight penting, dan tips yang bisa langsung dipraktikkan">Edukasi &amp; insight</button>
+          <button type="button" class="cn-chip" data-prompt="Fokus cerita klimaks emosional, pengakuan mengejutkan, dan momen tegang">Klimaks &amp; emosional</button>
+          <button type="button" class="cn-chip" data-prompt="Fokus opini kuat, debat seru, dan pernyataan kontroversial">Debat &amp; opini kuat</button>
+        </div>
+      </section>
+
+      <!-- PANEL 2: Tampilan Kamera -->
+      <section class="cn-glass cn-panel">
+        <div class="cn-panel-head">
+          <div class="cn-panel-title">
+            <span class="cn-icon-badge amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3v-4z"/></svg>
+            </span>
+            <div>
+              <h2>Tampilan Kamera</h2>
+              <p>Auto selalu mengunci wajah orang yang sedang berbicara</p>
+            </div>
+          </div>
+          <button type="button" class="cn-pill-btn" id="btnToggleAspect">
+            Rasio &middot; <strong id="aspectLabel">9:16</strong>
+          </button>
+        </div>
+
+        <div class="cn-tpl-row cols-5" id="layoutGrid">
+          <button type="button" class="cn-tpl-card selected" data-layout="auto">
+            <span class="cn-tpl-tag">Fokus Wajah</span>
+            <div class="cn-tpl-stage">
+              <div class="phone-frame auto-frame">
+                <span class="sparkle">&#10022;</span>
+                <div class="mini-person"><div class="mini-head"></div><div class="mini-body"></div></div>
+              </div>
+            </div>
+            <span class="cn-tpl-name">Auto</span>
+          </button>
+
+          <button type="button" class="cn-tpl-card" data-layout="fit_blur">
+            <div class="cn-tpl-stage">
+              <div class="phone-frame">
+                <div class="blur-band">
+                  <div class="mini-head" style="width:7px;height:7px;"></div>
+                  <div class="mini-head" style="width:7px;height:7px;"></div>
+                </div>
+              </div>
+            </div>
+            <span class="cn-tpl-name">Fit Penuh + Blur</span>
+          </button>
+
+          <button type="button" class="cn-tpl-card" data-layout="crop_1_1_blur">
+            <div class="cn-tpl-stage">
+              <div class="phone-frame">
+                <div class="sq-band">
+                  <div class="mini-person"><div class="mini-head" style="width:9px;height:9px;"></div><div class="mini-body" style="width:16px;height:9px;"></div></div>
+                </div>
+              </div>
+            </div>
+            <span class="cn-tpl-name">Crop 1:1 + Blur</span>
+          </button>
+
+          <button type="button" class="cn-tpl-card" data-layout="split">
+            <div class="cn-tpl-stage">
+              <div class="phone-frame">
+                <div class="split-half top"><div class="mini-person"><div class="mini-head" style="width:8px;height:8px;"></div><div class="mini-body" style="width:14px;height:7px;"></div></div></div>
+                <div class="split-half bot"><div class="mini-person"><div class="mini-head" style="width:8px;height:8px;"></div><div class="mini-body" style="width:14px;height:7px;"></div></div></div>
+              </div>
+            </div>
+            <span class="cn-tpl-name">Split</span>
+          </button>
+
+          <button type="button" class="cn-tpl-card" data-layout="gameplay">
+            <span class="cn-tpl-tag">Baru</span>
+            <div class="cn-tpl-stage">
+              <div class="phone-frame gameplay-frame">
+                <div class="game-cam-top">
+                  <div class="mini-person"><div class="mini-head" style="width:7px;height:7px;"></div><div class="mini-body" style="width:13px;height:6px;"></div></div>
+                </div>
+                <div class="game-screen-bot">
+                  <span class="game-hud-dot"></span>
+                  <div class="game-pad-bar"></div>
+                </div>
+              </div>
+            </div>
+            <span class="cn-tpl-name">Gameplay</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANEL 3: Subtitle Otomatis (16 Template: 1 Baris + Tombol Panah Kebawah dekat Warna & Ukuran) -->
+      <section class="cn-glass cn-panel" id="subtitleGroup">
+        <div class="cn-panel-head">
+          <div class="cn-panel-title">
+            <span class="cn-icon-badge teal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="6" y1="12" x2="12" y2="12"/><line x1="15" y1="12" x2="18" y2="12"/><line x1="6" y1="15.5" x2="15" y2="15.5"/></svg>
+            </span>
+            <div>
+              <h2>Subtitle Otomatis <span class="cn-selected-pill" id="subSelectedLabel">Casual</span></h2>
+              <p>Teks per kata sinkron otomatis + file SRT terpisah (16 gaya)</p>
+            </div>
+          </div>
+
+          <div class="cn-head-controls">
+            <button type="button" class="cn-ctrl-btn" id="btnSubCustomize">Warna &amp; ukuran</button>
+            <button
+              type="button"
+              class="cn-expand-btn"
+              id="btnSubMore"
+              aria-expanded="false"
+              title="Lihat 11 template subtitle lainnya"
+            >
+              <span class="cn-more-count">+11</span>
+              <svg class="cn-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <label class="cn-switch">
+              <input type="checkbox" id="toggleSubtitles" checked />
+              <span class="cn-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Warna & Ukuran Drawer -->
+        <div class="cn-sub-drawer" id="subCustomizeDrawer">
+          <div class="cn-cust-group">
+            <span>Warna sorot</span>
+            <div class="cn-swatches" id="subColorSwatches">
+              <button type="button" class="swatch active" data-color="" style="background: linear-gradient(135deg,#ff4d4f,#14b8a6);" title="Bawaan template"></button>
+              <button type="button" class="swatch" data-color="#FFE033" style="background:#FFE033;" title="Kuning"></button>
+              <button type="button" class="swatch" data-color="#FF4D4F" style="background:#FF4D4F;" title="Merah"></button>
+              <button type="button" class="swatch" data-color="#14B8A6" style="background:#14B8A6;" title="Teal"></button>
+              <button type="button" class="swatch" data-color="#22C55E" style="background:#22C55E;" title="Hijau"></button>
+              <button type="button" class="swatch" data-color="#F97316" style="background:#F97316;" title="Oranye"></button>
+              <button type="button" class="swatch" data-color="#FFFFFF" style="background:#FFFFFF;" title="Putih"></button>
+            </div>
+          </div>
+          <div class="cn-cust-group">
+            <span>Ukuran</span>
+            <div class="cn-seg" data-seg="subSize">
+              <button type="button" class="seg-btn" data-val="small">Kecil</button>
+              <button type="button" class="seg-btn active" data-val="medium">Sedang</button>
+              <button type="button" class="seg-btn" data-val="large">Besar</button>
+            </div>
+          </div>
+          <div class="cn-cust-group">
+            <span>Posisi</span>
+            <div class="cn-seg" data-seg="subPos">
+              <button type="button" class="seg-btn active" data-val="bottom">Bawah</button>
+              <button type="button" class="seg-btn" data-val="middle">Tengah</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtitle Templates: Row 1 (5 cards, 1 baris default) + Extra (11 extra cards, collapsed by default) -->
+        <div id="subtitleStyleGrid" class="cn-tpl-stack">
+          <div class="cn-tpl-row cols-5">
+            <button type="button" class="cn-tpl-card selected" data-substyle="casual">
+              <span class="cn-tpl-tag">Populer</span>
+              <div class="cn-tpl-stage">
+                <div class="sub-mock casual">JANGAN <span class="hl">SKIP</span><br/>VIDEO INI</div>
+              </div>
+              <span class="cn-tpl-name">Casual</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-substyle="default">
+              <div class="cn-tpl-stage">
+                <div class="sub-mock default"><span class="hl">HOOK</span> KUNCI</div>
+              </div>
+              <span class="cn-tpl-name">Default</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-substyle="pill">
+              <div class="cn-tpl-stage">
+                <div class="sub-mock pill">Ini yang<br/>paling <span class="hl">penting</span></div>
+              </div>
+              <span class="cn-tpl-name">Pill</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-substyle="glow">
+              <div class="cn-tpl-stage">
+                <div class="sub-mock glow"><span class="hl">INI HARUS KAMU</span><br/>COBA SEKARANG</div>
+              </div>
+              <span class="cn-tpl-name">Glow</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-substyle="kinetik">
+              <div class="cn-tpl-stage">
+                <div class="sub-mock kinetik">INI DIA<br/><span class="hl">KUNCINYA</span></div>
+              </div>
+              <span class="cn-tpl-name">Kinetik</span>
+            </button>
+          </div>
+
+          <!-- Extra Subtitle Templates (dibuka lewat tombol panah kebawah di dekat Warna & ukuran) -->
+          <div class="cn-tpl-row cols-5 cn-extra-row hidden" id="subExtraRow">
+            <button type="button" class="cn-tpl-card" data-substyle="hormozi">
+              <span class="cn-tpl-tag amber">Viral</span>
+              <div class="cn-tpl-stage">
+                <div class="sub-mock hormozi">RAHASIA<br/><span class="hl">TERBESAR</span> INI</div>
+              </div>
+              <span class="cn-tpl-name">Hormozi</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-substyle="karaoke_box">
+              <div class="cn-tpl-stage">
+                <div class="sub-mock karaoke">Tonton <span class="hl">sampai</span><br/>habis ya</div>
+              </div>
+              <span class="cn-tpl-name">Karaoke Box</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-substyle="neon_magenta">
+              <div class="cn-tpl-stage">
+                <div class="sub-mock neonm">WAJIB <span class="hl">TAHU</span><br/>SEKARANG</div>
+              </div>
+              <span class="cn-tpl-name">Neon Pink</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-substyle="sinema">
+              <div class="cn-tpl-stage">
+                <div class="sub-mock sinema">Cerita ini <span class="hl">berubah</span><br/>segalanya...</div>
+              </div>
+              <span class="cn-tpl-name">Sinema</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-substyle="outline_tebal">
+              <div class="cn-tpl-stage">
+                <div class="sub-mock outlinet">LIHAT <span class="hl">APA</span><br/>YANG TERJADI</div>
+              </div>
+              <span class="cn-tpl-name">Outline Tebal</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-substyle="retro_arcade">
+              <span class="cn-tpl-tag">Baru</span>
+              <div class="cn-tpl-stage">
+                <div class="sub-mock retro">LEVEL <span class="hl">NAIK</span><br/>TERUS!</div>
+              </div>
+              <span class="cn-tpl-name">Retro Pixel</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-substyle="glass_frost">
+              <span class="cn-tpl-tag">Baru</span>
+              <div class="cn-tpl-stage">
+                <div class="sub-mock frost">Fokus <span class="hl">cerita</span><br/>utamanya</div>
+              </div>
+              <span class="cn-tpl-name">Kaca Frost</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-substyle="fire_pop">
+              <span class="cn-tpl-tag amber">Hot</span>
+              <div class="cn-tpl-stage">
+                <div class="sub-mock fire">GILA <span class="hl">BANGET</span><br/>HASILNYA</div>
+              </div>
+              <span class="cn-tpl-name">Api Viral</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-substyle="minimal_serif">
+              <span class="cn-tpl-tag">Baru</span>
+              <div class="cn-tpl-stage">
+                <div class="sub-mock editorial">Satu <span class="hl">pelajaran</span><br/>penting</div>
+              </div>
+              <span class="cn-tpl-name">Editorial</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-substyle="comic_boom">
+              <span class="cn-tpl-tag amber">Pop</span>
+              <div class="cn-tpl-stage">
+                <div class="sub-mock comic">PLOT <span class="hl">TWIST!</span></div>
+              </div>
+              <span class="cn-tpl-name">Komik Pop</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-substyle="cyber_glitch">
+              <span class="cn-tpl-tag">Baru</span>
+              <div class="cn-tpl-stage">
+                <div class="sub-mock cyber">SYSTEM <span class="hl">HACK</span><br/>AKTIF</div>
+              </div>
+              <span class="cn-tpl-name">Cyber Glitch</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 4: Judul Pembuka 3 Detik (20 Template: 1 Baris + Tombol Panah Kebawah dekat Warna & Ukuran) -->
+      <section class="cn-glass cn-panel" id="titleGroup">
+        <div class="cn-panel-head">
+          <div class="cn-panel-title">
+            <span class="cn-icon-badge amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+            </span>
+            <div>
+              <h2>Judul Pembuka <span class="cn-selected-pill" id="titleSelectedLabel">Kutipan Terang</span></h2>
+              <p>Tampil selama 3 detik di awal klip untuk menghentikan scroll (20 gaya)</p>
+            </div>
+          </div>
+
+          <div class="cn-head-controls">
+            <button type="button" class="cn-ctrl-btn" id="btnTitleCustomize">Warna &amp; ukuran</button>
+            <button
+              type="button"
+              class="cn-expand-btn"
+              id="btnTitleMore"
+              aria-expanded="false"
+              title="Lihat 16 template judul pembuka lainnya"
+            >
+              <span class="cn-more-count">+16</span>
+              <svg class="cn-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <label class="cn-switch">
+              <input type="checkbox" id="toggleOpeningTitle" checked />
+              <span class="cn-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Warna, Ukuran & Durasi Drawer -->
+        <div class="cn-sub-drawer" id="titleCustomizeDrawer">
+          <div class="cn-cust-group">
+            <span>Warna aksen</span>
+            <div class="cn-swatches" id="titleColorSwatches">
+              <button type="button" class="swatch active" data-color="" style="background: linear-gradient(135deg,#facc15,#14b8a6);" title="Bawaan template"></button>
+              <button type="button" class="swatch" data-color="#FACC15" style="background:#FACC15;" title="Kuning"></button>
+              <button type="button" class="swatch" data-color="#DC2626" style="background:#DC2626;" title="Merah"></button>
+              <button type="button" class="swatch" data-color="#14B8A6" style="background:#14B8A6;" title="Teal"></button>
+              <button type="button" class="swatch" data-color="#F59E0B" style="background:#F59E0B;" title="Amber"></button>
+              <button type="button" class="swatch" data-color="#22C55E" style="background:#22C55E;" title="Hijau"></button>
+            </div>
+          </div>
+          <div class="cn-cust-group">
+            <span>Ukuran</span>
+            <div class="cn-seg" data-seg="titleSize">
+              <button type="button" class="seg-btn" data-val="small">Kecil</button>
+              <button type="button" class="seg-btn active" data-val="medium">Sedang</button>
+              <button type="button" class="seg-btn" data-val="large">Besar</button>
+            </div>
+          </div>
+          <div class="cn-cust-group">
+            <span>Durasi</span>
+            <div class="cn-seg" data-seg="titleDur">
+              <button type="button" class="seg-btn" data-val="2">2d</button>
+              <button type="button" class="seg-btn active" data-val="3">3d</button>
+              <button type="button" class="seg-btn" data-val="4">4d</button>
+              <button type="button" class="seg-btn" data-val="5">5d</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Judul Pembuka Templates: Row 1 (4 cards, 1 baris default) + Extra (16 extra cards) -->
+        <div id="titleStyleGrid" class="cn-tpl-stack">
+          <div class="cn-tpl-row cols-4">
+            <button type="button" class="cn-tpl-card selected" data-titlestyle="kutipan_terang">
+              <span class="cn-tpl-tag">Populer</span>
+              <div class="cn-tpl-stage">
+                <div class="title-mock kutipan">
+                  <span class="q-badge">&ldquo;</span>
+                  JANGAN SKIP VIDEO INI
+                </div>
+              </div>
+              <span class="cn-tpl-name">Kutipan Terang</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-titlestyle="minimal">
+              <div class="cn-tpl-stage">
+                <div class="title-mock minimal">
+                  <div class="bar"></div>
+                  JANGAN SKIP VIDEO INI
+                </div>
+              </div>
+              <span class="cn-tpl-name">Minimal</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-titlestyle="keramat">
+              <div class="cn-tpl-stage">
+                <div class="title-mock keramat">JANGAN SKIP VIDEO INI</div>
+              </div>
+              <span class="cn-tpl-name">Keramat</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-titlestyle="glitch">
+              <div class="cn-tpl-stage">
+                <div class="title-mock glitch">JANGAN SKIP VIDEO INI</div>
+              </div>
+              <span class="cn-tpl-name">Glitch</span>
+            </button>
+          </div>
+
+          <!-- Extra Opening Title Templates (dibuka lewat tombol panah kebawah di dekat Warna & ukuran) -->
+          <div class="cn-tpl-row cols-4 cn-extra-row hidden" id="titleExtraRow">
+            <button type="button" class="cn-tpl-card" data-titlestyle="breaking_news">
+              <span class="cn-tpl-tag amber">Berita</span>
+              <div class="cn-tpl-stage">
+                <div class="title-mock news">
+                  <span class="news-pill">SOROTAN</span>
+                  JANGAN SKIP VIDEO INI
+                </div>
+              </div>
+              <span class="cn-tpl-name">Breaking News</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-titlestyle="kaca_blur">
+              <div class="cn-tpl-stage">
+                <div class="title-mock kaca">
+                  <span class="kaca-bar"></span>
+                  JANGAN SKIP VIDEO INI
+                </div>
+              </div>
+              <span class="cn-tpl-name">Kaca Blur</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-titlestyle="kuning_tegas">
+              <div class="cn-tpl-stage">
+                <div class="title-mock kuning">JANGAN SKIP VIDEO INI</div>
+              </div>
+              <span class="cn-tpl-name">Kuning Tegas</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-titlestyle="pita_gradien">
+              <div class="cn-tpl-stage">
+                <div class="title-mock pita">
+                  JANGAN SKIP VIDEO INI
+                  <div class="pita-bar"></div>
+                </div>
+              </div>
+              <span class="cn-tpl-name">Pita Gradien</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-titlestyle="sorot_kolase">
+              <span class="cn-tpl-tag">Baru</span>
+              <div class="cn-tpl-stage">
+                <div class="title-mock kolase">
+                  <span class="kolase-blob"></span>
+                  <span class="kolase-pill">JANGAN </span>
+                  <span class="kolase-sub">SKIP VIDEO INI</span>
+                </div>
+              </div>
+              <span class="cn-tpl-name">Sorot Kolase</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-titlestyle="sorot_tembus">
+              <span class="cn-tpl-tag">Baru</span>
+              <div class="cn-tpl-stage">
+                <div class="title-mock tembus">
+                  <span class="tembus-big">JANGAN </span>
+                  <span class="tembus-strip">SKIP VIDEO INI</span>
+                </div>
+              </div>
+              <span class="cn-tpl-name">Sorot Tembus</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-titlestyle="sorot_kartu">
+              <span class="cn-tpl-tag">Baru</span>
+              <div class="cn-tpl-stage">
+                <div class="title-mock kartu">
+                  <span class="kartu-head">JANGAN </span>
+                  <div class="kartu-frame">SKIP VIDEO INI</div>
+                </div>
+              </div>
+              <span class="cn-tpl-name">Sorot Kartu</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-titlestyle="lebur">
+              <span class="cn-tpl-tag">Baru</span>
+              <div class="cn-tpl-stage">
+                <div class="title-mock lebur">TERNYATA DIA<br/><span>NOLAK JANGAN </span></div>
+              </div>
+              <span class="cn-tpl-name">Lebur</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-titlestyle="tumpuk">
+              <span class="cn-tpl-tag">Baru</span>
+              <div class="cn-tpl-stage">
+                <div class="title-mock tumpuk">
+                  <span class="tumpuk-a">TERNYATA DIA</span>
+                  <span class="tumpuk-b">NOLAK JANGAN </span>
+                </div>
+              </div>
+              <span class="cn-tpl-name">Tumpuk</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-titlestyle="pita_garis">
+              <span class="cn-tpl-tag">Baru</span>
+              <div class="cn-tpl-stage">
+                <div class="title-mock pitag">
+                  <span class="pitag-tape t1">TERNYATA DIA</span>
+                  <span class="pitag-tape t2">NOLAK JANGAN </span>
+                </div>
+              </div>
+              <span class="cn-tpl-name">Pita</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-titlestyle="kliping">
+              <span class="cn-tpl-tag">Baru</span>
+              <div class="cn-tpl-stage">
+                <div class="title-mock kliping">
+                  <span class="klp w">TERNYATA</span><span class="klp r">DIA</span><span class="klp b">NOLAK</span><span class="klp y">1M</span>
+                </div>
+              </div>
+              <span class="cn-tpl-name">Kliping</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-titlestyle="sobek">
+              <span class="cn-tpl-tag">Baru</span>
+              <div class="cn-tpl-stage">
+                <div class="title-mock sobek">
+                  <span class="sobek-a">Ternyata dia</span>
+                  <span class="sobek-b">nolak <em>JANGAN </em></span>
+                </div>
+              </div>
+              <span class="cn-tpl-name">Sobek</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-titlestyle="cari">
+              <span class="cn-tpl-tag">Baru</span>
+              <div class="cn-tpl-stage">
+                <div class="title-mock cari">
+                  <span class="cari-ic">&#128269;</span>
+                  <span class="cari-tx">Ternyata dia...</span>
+                  <span class="cari-go">&uarr;</span>
+                </div>
+              </div>
+              <span class="cn-tpl-name">Cari</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-titlestyle="papan">
+              <span class="cn-tpl-tag">Baru</span>
+              <div class="cn-tpl-stage">
+                <div class="title-mock papan">
+                  <span>N</span><span>O</span><span>L</span><span>A</span><span>K</span>
+                  <span class="gold">1</span><span>M</span>
+                </div>
+              </div>
+              <span class="cn-tpl-name">Papan</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-titlestyle="dialog">
+              <span class="cn-tpl-tag">Baru</span>
+              <div class="cn-tpl-stage">
+                <div class="title-mock dialog">
+                  <span class="dlg-hearts">&hearts;&hearts;&hearts;</span>
+                  SKIP VIDEO INI...
+                </div>
+              </div>
+              <span class="cn-tpl-name">Dialog</span>
+            </button>
+
+            <button type="button" class="cn-tpl-card" data-titlestyle="elegan">
+              <span class="cn-tpl-tag">Baru</span>
+              <div class="cn-tpl-stage">
+                <div class="title-mock elegan">
+                  <span class="el-top">SKIP VIDEO INI</span>
+                  <span class="el-big">JANGAN </span>
+                </div>
+              </div>
+              <span class="cn-tpl-name">Elegan</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 5: Pengaturan Klip -->
+      <section class="cn-glass cn-panel">
+        <div class="cn-panel-head cn-clickable" id="advancedHeader">
+          <div class="cn-panel-title">
+            <span class="cn-icon-badge slate">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+            </span>
+            <div>
+              <h2>Atur Klip Ini</h2>
+              <p id="advancedSummary">30–60s &middot; 720p &middot; Otomatis</p>
+            </div>
+          </div>
+          <svg id="advancedChevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="18 15 12 9 6 15"/></svg>
+        </div>
+
+        <div class="cn-options-grid" id="advancedPills">
+          <div class="cn-opt-tile">
+            <span>Panjang klip</span>
+            <select id="clipLengthSelect" class="cn-select">
+              <option value="15-30">15–30 detik</option>
+              <option value="30-60" selected>30–60 detik</option>
+              <option value="45-90">45–90 detik</option>
+            </select>
+          </div>
+
+          <div class="cn-opt-tile">
+            <span>Bahasa transkrip</span>
+            <select id="languageSelect" class="cn-select">
+              <option value="auto" selected>Otomatis</option>
+              <option value="id">Indonesia</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+
+          <div class="cn-opt-tile" id="hdPill">
+            <span>Resolusi 1080p Full HD</span>
+            <label class="cn-switch">
+              <input type="checkbox" id="toggle1080p" />
+              <span class="cn-slider"></span>
+            </label>
+          </div>
+
+          <div class="cn-opt-tile" id="wmTile">
+            <span>Watermark <small id="wmLockHint" class="hidden" style="color:#fcd34d;">(Gratis: dspaceklip)</small></span>
+            <input type="text" id="watermarkInput" class="cn-tile-input" placeholder="dspaceklip" maxlength="40" />
+          </div>
+
+          <div class="cn-opt-tile" id="ctaPill">
+            <span>Kartu ajakan (CTA) akhir</span>
+            <label class="cn-switch">
+              <input type="checkbox" id="toggleCta" />
+              <span class="cn-slider"></span>
+            </label>
+          </div>
+
+          <div class="cn-opt-tile hidden" id="ctaTextPill">
+            <span>Teks CTA</span>
+            <input type="text" id="ctaTextInput" class="cn-tile-input" value="Follow untuk part selanjutnya!" maxlength="60" />
+          </div>
+        </div>
+      </section>
+
+      <!-- CINEMA ACTION BAR -->
+      <div class="cn-action-bar">
+        <div class="cn-summary-strip">
+          <span class="cn-sum-item cn-cost-chip" id="sumBilling"><b>Biaya:</b> 10 Kredit</span>
+          <span class="cn-sum-item"><b>Kamera:</b> <span id="sumLayout">Auto (Wajah Pembicara)</span></span>
+          <span class="cn-sum-item"><b>Subtitle:</b> <span id="sumSub">Aktif (Casual)</span></span>
+          <span class="cn-sum-item"><b>Judul:</b> <span id="sumTitle">3 detik (Kutipan Terang)</span></span>
+          <span class="cn-sum-item"><b>AI:</b> <span id="sumAi">Momen viral terbaik</span></span>
+        </div>
+        <button type="button" class="cn-btn-generate" id="btnGenerate">
+          <span>Buat 3 Klip Sekarang</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <!-- LIVE PROGRESS TRACKER -->
+      <div class="cn-glass cn-progress-card" id="progressCard">
+        <div class="cn-progress-top">
+          <div class="cn-progress-msg" id="progressMsg">Memulai proses...</div>
+          <div class="cn-progress-pct" id="progressPct">0%</div>
+        </div>
+        <div class="cn-bar-bg">
+          <div class="cn-bar-fill" id="progressFill"></div>
+        </div>
+        <div class="cn-stage-row" id="stagePills">
+          <span class="stage-pill" data-stage="download">1. Download</span>
+          <span class="stage-pill" data-stage="transcribe">2. Transkripsi</span>
+          <span class="stage-pill" data-stage="highlights">3. Analisis AI</span>
+          <span class="stage-pill" data-stage="render">4. Render 3 Klip</span>
+        </div>
+        <div class="cn-log-box" id="logBox">Menunggu log dari dspaceklip...</div>
+      </div>
+
+      <!-- LATEST GENERATED RESULTS -->
+      <div class="cn-results hidden" id="latestResults">
+        <div class="cn-results-head">
+          <h2>Hasil 3 Klip Momen Terbaik</h2>
+          <button type="button" class="cn-pill-btn" id="btnGoToGallery">Lihat di Klip Saya</button>
+        </div>
+        <div class="clips-grid" id="latestClipsGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KLIP SAYA -->
+    <section id="tabClips" class="cn-flow hidden">
+      <div class="cn-glass cn-gallery-head">
+        <div>
+          <span class="cn-tag-teal">KOLEKSI dspaceklip</span>
+          <h1 class="cn-gallery-title">Klip Saya</h1>
+          <p class="cn-gallery-desc">Putar hasil render, salin hashtag viral, unduh MP4/SRT, atau hapus konten.</p>
+        </div>
+        <div class="cn-gallery-actions">
+          <span class="cn-storage-pill hidden" id="storagePill">Total: 0 MB</span>
+          <button type="button" class="cn-pill-btn" id="btnRefreshClips">Muat Ulang</button>
+          <button type="button" class="btn-danger-sm hidden" id="btnDeleteAll">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            Hapus Semua
+          </button>
+        </div>
+      </div>
+
+      <div id="galleryContainer"></div>
+    </section>
+
+    <!-- TAB 3: PANEL ADMIN (Hanya untuk role admin) -->
+    <section id="tabAdmin" class="cn-flow hidden">
+      <div class="cn-glass cn-gallery-head">
+        <div>
+          <span class="cn-tag-amber">KHUSUS ADMIN</span>
+          <h1 class="cn-gallery-title">Panel Admin dspaceklip</h1>
+          <p class="cn-gallery-desc">Kelola akun user, setujui pembelian kredit (Top Up), dan atur saldo kredit per user.</p>
+        </div>
+        <div class="cn-gallery-actions">
+          <button type="button" class="cn-pill-btn" id="btnRefreshAdmin">Muat Ulang Data</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="cn-admin-kpis">
+        <div class="cn-glass cn-kpi-card">
+          <span>Total Akun User</span>
+          <strong id="kpiUsers">0</strong>
+        </div>
+        <div class="cn-glass cn-kpi-card">
+          <span>Permintaan Top Up Pending</span>
+          <strong class="amber" id="kpiPending">0</strong>
+        </div>
+        <div class="cn-glass cn-kpi-card">
+          <span>Total Kredit User</span>
+          <strong class="teal" id="kpiCredits">0 cr</strong>
+        </div>
+      </div>
+
+      <!-- QRIS Automatic Payments Log -->
+      <div class="cn-glass cn-panel">
+        <div class="cn-panel-head">
+          <div class="cn-panel-title">
+            <span class="cn-icon-badge teal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3h-3M14 20h7"/></svg>
+            </span>
+            <div>
+              <h2>Pembayaran QRIS Otomatis</h2>
+              <p>Kredit otomatis masuk ke akun user segera setelah pembayaran QRIS terkonfirmasi</p>
+            </div>
+          </div>
+          <span class="cn-tag-teal" id="adminPaymentModeBadge">QRIS</span>
+        </div>
+        <div id="adminQrisList" class="cn-admin-list"></div>
+      </div>
+
+      <!-- Legacy Manual Top-Up Approval Queue -->
+      <div class="cn-glass cn-panel hidden" id="adminLegacyTopupsPanel">
+        <div class="cn-panel-head">
+          <div class="cn-panel-title">
+            <span class="cn-icon-badge amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </span>
+            <div>
+              <h2>Permintaan Top Up Manual</h2>
+              <p>Klik Setujui untuk langsung menambahkan kredit ke akun user</p>
+            </div>
+          </div>
+        </div>
+        <div id="adminTopupsList" class="cn-admin-list"></div>
+      </div>
+
+      <!-- Per-User Credit Management -->
+      <div class="cn-glass cn-panel">
+        <div class="cn-panel-head">
+          <div class="cn-panel-title">
+            <span class="cn-icon-badge teal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <div>
+              <h2>Daftar User &amp; Pemberian Kredit</h2>
+              <p>Tambah atau kurangi kredit langsung per user secara real-time</p>
+            </div>
+          </div>
+        </div>
+        <div id="adminUsersList" class="cn-admin-list"></div>
+
+        <!-- Quick Create User Form -->
+        <div class="cn-admin-create-user">
+          <h3>Tambah Akun User Baru (Email)</h3>
+          <form id="adminCreateUserForm" class="cn-admin-form-row">
+            <input type="text" id="newUserName" class="cn-mini-input" style="flex:1;width:auto;" placeholder="Nama tampilan" required />
+            <input type="email" id="newUserEmail" class="cn-mini-input" style="flex:1.2;width:auto;" placeholder="Email (nama@gmail.com)" required />
+            <input type="password" id="newUserPassword" class="cn-mini-input" style="flex:1;width:auto;" placeholder="Password" required />
+            <button type="submit" class="cn-btn-load" style="padding:8px 18px;border-radius:10px;">+ Buat User</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TOP UP KREDIT (Dedicated Page — clicking Beli opens QRIS Popup) -->
+    <section id="tabTopup" class="cn-flow hidden">
+      <div class="tp-wrap">
+        <!-- Top Header -->
+        <div class="tp-header">
+          <div>
+            <h1 class="tp-title">Top Up Kredit</h1>
+            <div class="tp-subtitle">
+              <span class="tp-bolt">&#9889;</span>
+              <span>Saldo <strong id="topupPageBalance">0 kredit</strong></span>
+              <span class="tp-sep">&middot;</span>
+              <span>10 kredit = 1 video YouTube (3 klip)</span>
+              <span id="topupPageTrialPill" class="tp-trial-pill hidden">1x Gratis Tersisa</span>
+            </div>
+          </div>
+          <button type="button" class="cn-pill-btn tp-create-btn" id="btnTopupBackCreate">+ Buat Klip</button>
+        </div>
+
+        <!-- Payment Gateway Mode Notice -->
+        <div class="cn-qris-mode-bar" id="qrisModeBanner">
+          <span id="qrisModeText">QRIS Otomatis — kredit langsung masuk setelah scan &amp; bayar</span>
+          <button type="button" class="cn-ghost-link hidden" id="btnToggleMidtransGuide" style="font-size:11.5px;">Cara pasang Midtrans Live &darr;</button>
+        </div>
+
+        <div class="cn-qris-setup hidden" id="midtransSetupGuide">
+          <strong>Aktifkan QRIS Midtrans Asli (Sandbox / Production):</strong>
+          <ol>
+            <li>Daftar akun di <strong>Midtrans Dashboard</strong> lalu buka <strong>Settings &rarr; Access Keys</strong>.</li>
+            <li>Isi <code>MIDTRANS_SERVER_KEY</code> di file <code>.env</code> (<code>MIDTRANS_IS_PRODUCTION=false</code> untuk Sandbox, <code>true</code> untuk Live) lalu restart server.</li>
+            <li>Saat live di domain publik, arahkan <strong>Payment Notification URL</strong> Midtrans ke <code>/api/payments/midtrans/webhook</code> (di localhost, pengecekan otomatis tiap 3 detik sudah langsung bekerja).</li>
+          </ol>
+        </div>
+
+        <!-- Pending Unpaid Order Banner (matches screenshot!) -->
+        <div class="tp-pending-banner hidden" id="tpPendingBanner">
+          <div class="tp-pending-left">
+            <span class="tp-pending-clock" aria-hidden="true">&#9201;</span>
+            <div>
+              <strong id="tpPendingTitle">Pembayaran Paket Nova Rp49.000 belum selesai</strong>
+              <small id="tpPendingSub">300 kredit masuk setelah dibayar. Link berlaku sampai pukul --:--.</small>
+            </div>
+          </div>
+          <button type="button" class="tp-pending-btn" id="btnResumePendingPay">
+            Lanjutkan bayar &rarr;
+          </button>
+        </div>
+
+        <!-- 4 Selectable Credit Packages in 1 Row -->
+        <div class="tp-pkg-row" id="topupPkgGrid"></div>
+
+        <!-- Dynamic Selected Package Details + Upsell + Beli CTA Card -->
+        <div class="cn-glass tp-detail-card" id="topupDetailCard">
+          <div class="tp-detail-head">
+            <div class="tp-detail-main" id="selPkgHeadline">Nova, 300 kredit = 30 video, hingga 90 klip</div>
+            <div class="tp-detail-rate" id="selPkgRate">Rp544/klip &bull; Tanpa watermark dspaceklip</div>
+            <div class="tp-detail-check">
+              <span>&#10003;</span>
+              <span id="selPkgSubCheck">3 klip momen terbaik per video &bull; Fokus kamera pembicara aktif</span>
+            </div>
+          </div>
+
+          <!-- Smart Upsell Row -->
+          <button type="button" class="tp-upsell-row" id="selPkgUpsell">
+            <div>
+              <div class="tp-upsell-title" id="upsellTitle">Tambah Rp50.000 jadi Nebula</div>
+              <div class="tp-upsell-sub" id="upsellSub">hingga 225 klip, Rp440/klip</div>
+            </div>
+            <span class="tp-chevron">&rsaquo;</span>
+          </button>
+
+          <!-- Expandable All Features Accordion -->
+          <div class="tp-feats-wrap">
+            <button type="button" class="tp-feats-toggle" id="btnToggleAllFeatures" aria-expanded="false">
+              <span>Semua paket: tanpa watermark, +6 fitur lain</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="tp-feats-list hidden" id="selPkgAllFeatures">
+              <span>&#10003; Tanpa watermark dspaceklip (bebas pasang watermark sendiri)</span>
+              <span>&#10003; 16 gaya subtitle otomatis per kata + unduh file SRT</span>
+              <span>&#10003; 20 gaya judul pembuka (Sorot Kolase, Kliping, Sobek, Dialog, dll)</span>
+              <span>&#10003; 5 tampilan kamera termasuk Split &amp; Gameplay Facecam</span>
+              <span>&#10003; Fitur Edit Klip (maks. 3x edit dalam 3 jam per video)</span>
+              <span>&#10003; Dukungan 1080p Full HD &amp; Hashtag Viral AI otomatis</span>
+            </div>
+          </div>
+
+          <!-- Trust Badges + Buy CTA Button -->
+          <div class="tp-buy-footer">
+            <div class="tp-trust-grid">
+              <span><b>&#128737;</b> Video gagal, kredit kembali otomatis</span>
+              <span><b>&#9889;</b> Kredit masuk otomatis via QRIS</span>
+              <span><b>&#10003;</b> Tanpa langganan</span>
+              <span><b>&#8734;</b> Kredit tidak hangus selama akun aktif</span>
+            </div>
+            <button type="button" class="tp-buy-cta" id="btnBuySelectedPkg">
+              Beli Nova &middot; Rp49.000
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Riwayat Kredit & Pembayaran QRIS -->
+        <div class="cn-glass tp-history-card">
+          <button type="button" class="tp-history-head" id="btnToggleHistory" aria-expanded="false">
+            <div class="tp-history-left">
+              <span class="tp-history-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+              </span>
+              <div>
+                <strong>Riwayat kredit dan pembayaran</strong>
+                <small id="historySummarySub">Pemakaian kredit dan invoice QRIS</small>
+              </div>
+            </div>
+            <svg class="tp-hist-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="tp-history-body hidden" id="historyBodyWrap">
+            <div id="userTxList" class="cn-tx-list" style="max-height:260px;"></div>
+          </div>
+        </div>
+
+        <!-- Soal Paket Kredit (FAQ Accordion) -->
+        <div class="tp-faq-section">
+          <h2 class="tp-faq-heading">Soal Paket Kredit</h2>
+          <div class="tp-faq-list">
+            <details class="tp-faq-item">
+              <summary>Ini langganan bulanan?</summary>
+              <p>Bukan. Sistem <strong>dspaceklip</strong> adalah prabayar sekali beli — tidak ada tagihan berulang atau perpanjangan otomatis.</p>
+            </details>
+            <details class="tp-faq-item">
+              <summary>Kreditnya bisa hangus?</summary>
+              <p>Tidak. Kredit yang sudah kamu beli <strong>aktif selamanya</strong> selama akun email kamu aktif dan bisa dipakai kapan saja.</p>
+            </details>
+            <details class="tp-faq-item">
+              <summary>10 kredit dapat apa?</summary>
+              <p>10 kredit digunakan untuk 1 kali proses video YouTube di resolusi 720p dan langsung menghasilkan <strong>3 klip momen terbaik</strong> lengkap dengan subtitle, judul 3 detik, dan hashtag viral (tanpa watermark dspaceklip). Untuk 1080p Full HD biayanya 12 kredit.</p>
+            </details>
+            <details class="tp-faq-item">
+              <summary>Bayarnya pakai apa?</summary>
+              <p>Pembayaran menggunakan <strong>QRIS otomatis</strong> yang mendukung semua e-wallet dan m-banking Indonesia (GoPay, OVO, DANA, ShopeePay, BCA Mobile, Livin' by Mandiri, BRImo, BNI, dll).</p>
+            </details>
+            <details class="tp-faq-item">
+              <summary>Sudah bayar, tapi kredit belum masuk?</summary>
+              <p>Setelah scan &amp; bayar QRIS, sistem mengecek status otomatis tiap 3 detik. Kamu juga bisa klik tombol <strong>Cek Status Pembayaran</strong> di popup QRIS, atau buka kembali invoice pada menu <strong>Riwayat kredit dan pembayaran</strong> di atas.</p>
+            </details>
+            <details class="tp-faq-item">
+              <summary>Bisa refund?</summary>
+              <p>Jika terjadi kegagalan sistem saat membuat klip (download/transkrip/render error), kredit atau jatah 1x gratis <strong>langsung kembali (refund) 100% otomatis</strong> ke saldo akunmu.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="cn-mobile-nav" id="mobileBottomNav" aria-label="Navigasi mobile">
+    <button type="button" class="cn-mnav-btn active" data-tab="create" id="mobileNavCreate">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Studio</span>
+    </button>
+    <button type="button" class="cn-mnav-btn" data-tab="clips" id="mobileNavClips">
+      <span class="cn-mnav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>
+        <span class="cn-mnav-badge hidden" id="mobileClipCountBadge">0</span>
+      </span>
+      <span>Klip Saya</span>
+    </button>
+    <button type="button" class="cn-mnav-btn" data-tab="topup" id="mobileNavTopup">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3h-3M14 20h7"/></svg>
+      <span>Top Up</span>
+    </button>
+    <button type="button" class="cn-mnav-btn hidden" data-tab="admin" id="mobileNavAdmin">
+      <span class="cn-mnav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span class="cn-mnav-badge hidden" id="mobileAdminPendingBadge">0</span>
+      </span>
+      <span>Admin</span>
+    </button>
+  </nav>
+
+  <!-- STEP 1: PAYMENT METHOD PICKER POPUP (Opens first when clicking "Beli ...") -->
+  <div class="cn-modal-backdrop hidden" id="payMethodModal">
+    <div class="cn-modal-card pm-modal-card" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+      <button type="button" class="pm-close-x" id="btnClosePayMethod" aria-label="Tutup">&times;</button>
+
+      <div class="pm-hero">
+        <div class="pm-bolt-icon" aria-hidden="true">&#9889;</div>
+        <div class="pm-pkg-name" id="pmTitle">Beli Paket Nova</div>
+        <div class="pm-price" id="pmPrice">Rp54.390</div>
+        <div class="pm-sub" id="pmSub">300 kredit = 30 video. Masuk ke saldo kamu begitu dibayar.</div>
+        <div class="pm-tax-breakdown">
+          <div><span>Harga paket</span><span id="pmSubtotal">Rp49.000</span></div>
+          <div><span>PPN (11%)</span><span id="pmTax">Rp5.390</span></div>
+          <div class="pm-tax-total"><span>Total tagihan invoice</span><strong id="pmTotal">Rp54.390</strong></div>
+        </div>
+      </div>
+
+      <div class="pm-section-label">Pilih cara bayar</div>
+
+      <div class="pm-methods">
+        <!-- Option 1: QRIS (Recommended, default selected) -->
+        <button type="button" class="pm-option selected" data-pay-method="qris" id="pmOptQris">
+          <div class="pm-opt-left">
+            <span class="pm-opt-title">QRIS</span>
+            <span class="pm-rec-badge">Direkomendasikan</span>
+          </div>
+          <div class="pm-mini-logos">
+            <span class="pm-logo sp">S</span>
+            <span class="pm-logo gp">G</span>
+            <span class="pm-logo ov">O</span>
+            <span class="pm-logo dn">D</span>
+            <span class="pm-logo bca">BCA</span>
+          </div>
+        </button>
+
+        <!-- Option 2: Transfer Bank (VA) Accordion -->
+        <div class="pm-group" id="pmGroupVa">
+          <button type="button" class="pm-option pm-group-toggle" id="pmToggleVa" aria-expanded="false">
+            <div class="pm-opt-left">
+              <span class="pm-opt-title">Transfer bank (VA)</span>
+            </div>
+            <div class="pm-opt-right">
+              <div class="pm-mini-logos">
+                <span class="pm-logo bca">BCA</span>
+                <span class="pm-logo mdr">Mandiri</span>
+                <span class="pm-logo bri">BRI</span>
+                <span class="pm-logo bni">BNI</span>
+              </div>
+              <svg class="pm-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </button>
+          <div class="pm-sub-grid hidden" id="pmSubVa">
+            <button type="button" class="pm-sub-chip" data-pay-method="bca_va" data-pay-label="BCA VA">BCA VA</button>
+            <button type="button" class="pm-sub-chip" data-pay-method="mandiri_va" data-pay-label="Mandiri VA">Mandiri VA</button>
+            <button type="button" class="pm-sub-chip" data-pay-method="bri_va" data-pay-label="BRI VA">BRI VA</button>
+            <button type="button" class="pm-sub-chip" data-pay-method="bni_va" data-pay-label="BNI VA">BNI VA</button>
+            <button type="button" class="pm-sub-chip" data-pay-method="permata_va" data-pay-label="Permata VA">Permata VA</button>
+          </div>
+        </div>
+
+        <!-- Option 3: E-wallet Accordion -->
+        <div class="pm-group" id="pmGroupWallet">
+          <button type="button" class="pm-option pm-group-toggle" id="pmToggleWallet" aria-expanded="false">
+            <div class="pm-opt-left">
+              <span class="pm-opt-title">E-wallet</span>
+            </div>
+            <div class="pm-opt-right">
+              <div class="pm-mini-logos">
+                <span class="pm-logo gp">GoPay</span>
+                <span class="pm-logo sp">Shopee</span>
+                <span class="pm-logo dn">DANA</span>
+              </div>
+              <svg class="pm-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </button>
+          <div class="pm-sub-grid hidden" id="pmSubWallet">
+            <button type="button" class="pm-sub-chip" data-pay-method="gopay" data-pay-label="GoPay">GoPay</button>
+            <button type="button" class="pm-sub-chip" data-pay-method="shopeepay" data-pay-label="ShopeePay">ShopeePay</button>
+            <button type="button" class="pm-sub-chip" data-pay-method="qris" data-pay-label="QRIS (DANA/OVO)">DANA / OVO (QRIS)</button>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="pm-pay-btn" id="btnConfirmPayMethod">
+        Bayar Rp54.390 lewat QRIS
+      </button>
+
+      <button type="button" class="pm-other-link" id="btnPayOtherMethods">
+        Metode lain (Alfamart, Indomaret, Kartu, bank lain)
+      </button>
+
+      <div class="pm-footer-note">
+        Total sudah termasuk PPN 11% dan dilengkapi invoice resmi. Kredit masuk otomatis begitu dibayar.
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: UNIFIED INVOICE & DIRECT PAYMENT POPUP MODAL (No "Snap Checkout" screen) -->
+  <div class="cn-modal-backdrop hidden" id="qrisPopupModal">
+    <div class="cn-modal-card cn-qris-popup-card" role="dialog" aria-modal="true" aria-labelledby="qrisPopupTitle">
+      <div class="cn-qris-popup-top">
+        <div>
+          <span class="cn-tag-teal" style="font-size:10px;" id="qrisPopupBadge">INVOICE PEMBAYARAN</span>
+          <div class="cn-modal-title" id="qrisPopupTitle" style="margin-top:4px;">Invoice &amp; Pembayaran</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="cn-qris-timer hidden" id="qrisCountdown">15:00</span>
+          <button type="button" class="cn-pill-btn" id="btnCloseQrisPopup">&times; Tutup</button>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div class="cn-qris-state-box hidden" id="qrisPopupLoading">
+        <div class="cn-qris-spinner"></div>
+        <strong style="color:#fff;font-size:14px;" id="qrisLoadingTitle">Menyiapkan pembayaran &amp; invoice...</strong>
+        <span style="font-size:12px;color:var(--text-muted);" id="qrisLoadingSub">Menghubungkan metode pembayaran pilihan kamu</span>
+      </div>
+
+      <!-- Error State -->
+      <div class="cn-qris-state-box error hidden" id="qrisPopupError">
+        <strong style="color:#fca5a5;font-size:14px;">Gagal Memproses Pembayaran</strong>
+        <p style="font-size:12.5px;color:#fecaca;text-align:center;" id="qrisErrorText"></p>
+        <div style="display:flex;gap:8px;margin-top:4px;">
+          <button type="button" class="cn-btn-load" style="padding:8px 16px;font-size:12.5px;" id="btnRetryQris">Coba Lagi</button>
+          <button type="button" class="cn-pill-btn" id="btnDismissQrisError">Tutup</button>
+        </div>
+      </div>
+
+      <!-- Unified Invoice + Direct Payment (QRIS / Virtual Account / Paid Receipt) -->
+      <div class="inv-wrap hidden" id="invoiceView">
+        <!-- Paid Success Celebration Banner -->
+        <div class="inv-paid-banner hidden" id="invPaidBanner">
+          <span class="inv-paid-check">&#10003;</span>
+          <div>
+            <strong id="invPaidTitle">Pembayaran Lunas! Kredit Otomatis Masuk</strong>
+            <small id="invPaidSub">Saldo kredit telah ditambahkan ke akun kamu dan watermark dspaceklip nonaktif.</small>
+          </div>
+        </div>
+
+        <!-- Direct QRIS Payment Box (shown only when checkout_type=qris and pending) -->
+        <div class="inv-qris-row hidden" id="invQrisBox">
+          <div class="cn-qris-card-white">
+            <div class="cn-qris-brand-strip">
+              <span class="cn-qris-logo">QRIS</span>
+              <span class="cn-qris-merchant">dspaceklip</span>
+            </div>
+            <img id="qrisQrImage" alt="Kode QRIS Pembayaran" />
+            <div class="cn-qris-wallets">GoPay &middot; OVO &middot; DANA &middot; ShopeePay &middot; BCA &middot; Mandiri &middot; BRI</div>
+          </div>
+          <div class="inv-pay-side">
+            <div class="inv-pay-hint">
+              <strong>Scan QRIS untuk Bayar</strong>
+              <p>Buka GoPay, OVO, DANA, ShopeePay, atau m-banking kamu lalu scan kode QRIS di samping sesuai nominal invoice.</p>
+            </div>
+            <a class="cn-pill-btn" style="width:100%;justify-content:center;text-decoration:none;" id="btnDownloadQris" download="qris-dspaceklip.png" href="#">
+              &#8681; Simpan / Unduh QRIS
+            </a>
+            <a class="cn-btn-load hidden" style="width:100%;justify-content:center;text-decoration:none;padding:9px 14px;font-size:12.5px;" id="btnOpenDeeplink" target="_blank" rel="noopener" href="#">
+              Buka Aplikasi E-Wallet &rarr;
+            </a>
+          </div>
+        </div>
+
+        <!-- Direct Virtual Account Box (shown only when checkout_type=va and pending) -->
+        <div class="inv-va-box hidden" id="invVaBox">
+          <div class="inv-va-top">
+            <span class="cn-tag-teal" id="invVaBankBadge">BCA VIRTUAL ACCOUNT</span>
+            <span style="font-size:11.5px;color:var(--text-muted);">Transfer tepat sesuai total invoice</span>
+          </div>
+          <div class="inv-va-biller hidden" id="invBillerRow">
+            <span>Kode Perusahaan (Biller Code)</span>
+            <strong id="invBillerCode">70012</strong>
+          </div>
+          <div class="inv-va-number-row">
+            <div>
+              <span style="font-size:11px;color:var(--text-dim);display:block;">Nomor Virtual Account</span>
+              <code class="inv-va-code" id="invVaNumber">-</code>
+            </div>
+            <button type="button" class="cn-btn-load" style="padding:8px 14px;font-size:12px;" id="btnCopyVa">Salin VA</button>
+          </div>
+        </div>
+
+        <!-- Official Itemized Invoice Card (Subtotal + PPN 11% = Total) -->
+        <div class="inv-sheet">
+          <div class="inv-sheet-head">
+            <div>
+              <div class="inv-brand">dspaceklip</div>
+              <div class="inv-no" id="invNumber">INV-DK-...</div>
+            </div>
+            <span class="inv-status-pill pending" id="invStatusPill">MENUNGGU BAYAR</span>
+          </div>
+
+          <div class="inv-meta-grid">
+            <div><span>Pembeli</span><strong id="invBuyerEmail">-</strong></div>
+            <div><span>Metode Bayar</span><strong id="invPayMethod">QRIS</strong></div>
+            <div><span>Tanggal</span><strong id="invDate">-</strong></div>
+            <div><span>Order ID</span><code id="invOrderId">-</code></div>
+          </div>
+
+          <div class="inv-lines">
+            <div class="inv-line">
+              <span id="invItemName">Paket Nova (300 Kredit)</span>
+              <strong id="invSubtotalText">Rp49.000</strong>
+            </div>
+            <div class="inv-line">
+              <span>PPN (11%)</span>
+              <strong id="invTaxText">Rp5.390</strong>
+            </div>
+            <div class="inv-line total">
+              <span>Total Tagihan</span>
+              <strong id="invTotalText">Rp54.390</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Pending Status Bar -->
+        <div class="cn-qris-status pending hidden" id="invStatusBar">
+          <span class="cn-qris-dot"></span>
+          <span id="invStatusBarText">Menunggu pembayaran... Sistem mengecek otomatis tiap 3 detik.</span>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="inv-actions">
+          <button type="button" class="cn-btn-load hidden" style="width:100%;padding:10px 16px;font-size:13.5px;" id="btnPayNowSnap">
+            Lanjutkan Pembayaran
+          </button>
+          <a class="cn-pill-btn hidden" style="width:100%;justify-content:center;text-decoration:none;" id="btnOpenPayLink" target="_blank" rel="noopener" href="#">
+            Buka Halaman Pembayaran &rarr;
+          </a>
+          <button type="button" class="cn-qris-sim-btn hidden" id="btnSimulateQris">
+            &#9889; Simulasikan Sudah Bayar (Test Otomatis)
+          </button>
+          <div class="inv-action-pair">
+            <button type="button" class="cn-pill-btn" style="flex:1;justify-content:center;" id="btnCheckQris">
+              Cek Status
+            </button>
+            <button type="button" class="cn-pill-btn" style="flex:1;justify-content:center;" id="btnPrintInvoice">
+              &#128424; Cetak / PDF Invoice
+            </button>
+          </div>
+          <button type="button" class="cn-btn-load hidden" style="width:100%;padding:10px 16px;font-size:13.5px;" id="btnSuccessStartClip">
+            Mulai Buat Klip Sekarang
+          </button>
+          <button type="button" class="cn-ghost-link hidden" style="justify-content:center;margin-top:2px;color:#fca5a5;" id="btnCancelQrisOrder">
+            Batalkan transaksi ini
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clip Editor Modal (Max 3 Edits within 3 Hours -> Permanent Lock) -->
+  <div class="cn-modal-backdrop hidden" id="editClipModal">
+    <div class="cn-modal-card cn-edit-modal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+      <div class="cn-qris-popup-top">
+        <div>
+          <span class="cn-tag-amber" style="font-size:10px;" id="editQuotaBadge">SISA EDIT: 3/3 &bull; 03:00:00</span>
+          <div class="cn-modal-title" id="editModalTitle" style="margin-top:4px;">Edit Video Klip</div>
+        </div>
+        <button type="button" class="cn-pill-btn" id="btnCloseEditModal">&times; Tutup</button>
+      </div>
+
+      <div class="cn-edit-rule-banner">
+        <strong>Aturan Edit Video:</strong> Setiap klip maksimal dapat diedit <strong>3 kali</strong> dalam jangka waktu <strong>3 jam</strong> sejak dibuat. Setelah kuota atau waktu habis, video akan <strong>terkunci permanen</strong>.
+      </div>
+
+      <form id="editClipForm" class="cn-edit-form">
+        <div class="cn-edit-field full">
+          <label for="editClipTitle">Judul Klip &amp; Teks Judul Pembuka</label>
+          <input type="text" id="editClipTitle" class="cn-edit-input" maxlength="120" required />
+        </div>
+
+        <div class="cn-edit-grid-2">
+          <div class="cn-edit-field">
+            <label for="editStartSec">Waktu Mulai (detik)</label>
+            <input type="number" id="editStartSec" class="cn-edit-input" min="0" step="0.5" required />
+          </div>
+          <div class="cn-edit-field">
+            <label for="editEndSec">Waktu Selesai (detik) <small id="editDurPreview" style="color:var(--teal-bright);"></small></label>
+            <input type="number" id="editEndSec" class="cn-edit-input" min="3" step="0.5" required />
+          </div>
+        </div>
+
+        <div class="cn-edit-grid-2">
+          <div class="cn-edit-field">
+            <label for="editLayoutMode">Tampilan Kamera</label>
+            <select id="editLayoutMode" class="cn-edit-select">
+              <option value="auto">Auto (Fokus Wajah Pembicara)</option>
+              <option value="fit_blur">Fit Penuh + Blur</option>
+              <option value="crop_1_1_blur">Crop 1:1 + Blur</option>
+              <option value="split">Split (2 Kamera Atas-Bawah)</option>
+              <option value="gameplay">Gameplay (Facecam + Layar)</option>
+            </select>
+          </div>
+          <div class="cn-edit-field">
+            <label for="editAspectRatio">Rasio Video</label>
+            <select id="editAspectRatio" class="cn-edit-select">
+              <option value="9:16">9:16 (Vertikal Shorts/Reels/TikTok)</option>
+              <option value="1:1">1:1 (Persegi)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="cn-edit-section">
+          <div class="cn-edit-section-head">
+            <span>Subtitle Otomatis</span>
+            <label class="cn-switch">
+              <input type="checkbox" id="editSubEnabled" checked />
+              <span class="cn-slider"></span>
+            </label>
+          </div>
+          <div class="cn-edit-grid-2" id="editSubFields">
+            <div class="cn-edit-field">
+              <label for="editSubStyle">Gaya Subtitle (16 gaya)</label>
+              <select id="editSubStyle" class="cn-edit-select">
+                <option value="casual">Casual</option>
+                <option value="default">Default</option>
+                <option value="pill">Pill</option>
+                <option value="glow">Glow</option>
+                <option value="kinetik">Kinetik</option>
+                <option value="hormozi">Hormozi</option>
+                <option value="karaoke_box">Karaoke Box</option>
+                <option value="neon_magenta">Neon Pink</option>
+                <option value="sinema">Sinema</option>
+                <option value="outline_tebal">Outline Tebal</option>
+                <option value="retro_arcade">Retro Pixel</option>
+                <option value="glass_frost">Kaca Frost</option>
+                <option value="fire_pop">Api Viral</option>
+                <option value="minimal_serif">Editorial</option>
+                <option value="comic_boom">Komik Pop</option>
+                <option value="cyber_glitch">Cyber Glitch</option>
+              </select>
+            </div>
+            <div class="cn-edit-field">
+              <label for="editSubColor">Warna Sorot</label>
+              <select id="editSubColor" class="cn-edit-select">
+                <option value="">Bawaan Template</option>
+                <option value="#FFE033">Kuning</option>
+                <option value="#FF4D4F">Merah</option>
+                <option value="#14B8A6">Teal</option>
+                <option value="#22C55E">Hijau</option>
+                <option value="#F97316">Oranye</option>
+                <option value="#FFFFFF">Putih</option>
+              </select>
+            </div>
+            <div class="cn-edit-field">
+              <label for="editSubSize">Ukuran Subtitle</label>
+              <select id="editSubSize" class="cn-edit-select">
+                <option value="small">Kecil</option>
+                <option value="medium">Sedang</option>
+                <option value="large">Besar</option>
+              </select>
+            </div>
+            <div class="cn-edit-field">
+              <label for="editSubPos">Posisi Subtitle</label>
+              <select id="editSubPos" class="cn-edit-select">
+                <option value="bottom">Bawah</option>
+                <option value="middle">Tengah</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="cn-edit-section">
+          <div class="cn-edit-section-head">
+            <span>Judul Pembuka</span>
+            <label class="cn-switch">
+              <input type="checkbox" id="editTitleEnabled" checked />
+              <span class="cn-slider"></span>
+            </label>
+          </div>
+          <div class="cn-edit-grid-2" id="editTitleFields">
+            <div class="cn-edit-field">
+              <label for="editTitleStyle">Gaya Judul Pembuka (20 gaya)</label>
+              <select id="editTitleStyle" class="cn-edit-select">
+                <option value="kutipan_terang">Kutipan Terang</option>
+                <option value="minimal">Minimal</option>
+                <option value="keramat">Keramat</option>
+                <option value="glitch">Glitch</option>
+                <option value="breaking_news">Breaking News</option>
+                <option value="kaca_blur">Kaca Blur</option>
+                <option value="kuning_tegas">Kuning Tegas</option>
+                <option value="pita_gradien">Pita Gradien</option>
+                <option value="sorot_kolase">Sorot Kolase</option>
+                <option value="sorot_tembus">Sorot Tembus</option>
+                <option value="sorot_kartu">Sorot Kartu</option>
+                <option value="lebur">Lebur</option>
+                <option value="tumpuk">Tumpuk</option>
+                <option value="pita_garis">Pita</option>
+                <option value="kliping">Kliping</option>
+                <option value="sobek">Sobek</option>
+                <option value="cari">Cari</option>
+                <option value="papan">Papan</option>
+                <option value="dialog">Dialog</option>
+                <option value="elegan">Elegan</option>
+              </select>
+            </div>
+            <div class="cn-edit-field">
+              <label for="editTitleColor">Warna Aksen Judul</label>
+              <select id="editTitleColor" class="cn-edit-select">
+                <option value="">Bawaan Template</option>
+                <option value="#FACC15">Kuning</option>
+                <option value="#DC2626">Merah</option>
+                <option value="#14B8A6">Teal</option>
+                <option value="#F59E0B">Amber</option>
+                <option value="#22C55E">Hijau</option>
+              </select>
+            </div>
+            <div class="cn-edit-field">
+              <label for="editTitleSize">Ukuran Judul</label>
+              <select id="editTitleSize" class="cn-edit-select">
+                <option value="small">Kecil</option>
+                <option value="medium">Sedang</option>
+                <option value="large">Besar</option>
+              </select>
+            </div>
+            <div class="cn-edit-field">
+              <label for="editTitleDuration">Durasi Judul</label>
+              <select id="editTitleDuration" class="cn-edit-select">
+                <option value="2">2 detik</option>
+                <option value="3">3 detik</option>
+                <option value="4">4 detik</option>
+                <option value="5">5 detik</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="cn-edit-grid-2">
+          <div class="cn-edit-field">
+            <label for="editWatermark">Watermark <small id="editWmHint" class="hidden" style="color:#fcd34d;">(Gratis: dspaceklip)</small></label>
+            <input type="text" id="editWatermark" class="cn-edit-input" maxlength="40" placeholder="Kosongkan untuk tanpa watermark" />
+          </div>
+          <div class="cn-edit-field">
+            <label style="display:flex;align-items:center;justify-content:space-between;">
+              <span>Kartu CTA Akhir</span>
+              <input type="checkbox" id="editCtaEnabled" style="accent-color:var(--teal);" />
+            </label>
+            <input type="text" id="editCtaText" class="cn-edit-input" maxlength="60" placeholder="Follow untuk part selanjutnya!" />
+          </div>
+        </div>
+
+        <div class="cn-modal-actions" style="margin-top:6px;">
+          <button type="button" class="cn-pill-btn" id="btnCancelClipEdit">Batal</button>
+          <button type="submit" class="cn-btn-load" id="btnSaveClipEdit" style="padding:10px 20px;">Simpan &amp; Render Ulang</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Delete Modal -->
+  <div class="cn-modal-backdrop hidden" id="deleteModal">
+    <div class="cn-modal-card" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+      <div class="cn-modal-title" id="deleteModalTitle">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        <span id="deleteModalTitleText">Hapus Konten?</span>
+      </div>
+      <div class="cn-modal-desc" id="deleteModalDesc">File video dan subtitle yang dipilih akan dihapus permanen.</div>
+      <label class="cn-modal-check hidden" id="deleteCacheWrap">
+        <input type="checkbox" id="deleteCacheCheck" />
+        <span>Sekalian hapus cache video sumber &amp; transkrip (hemat ruang disk lebih banyak)</span>
+      </label>
+      <div class="cn-modal-actions">
+        <button type="button" class="cn-pill-btn" id="btnCancelDelete">Batal</button>
+        <button type="button" class="cn-btn-danger-solid" id="btnConfirmDelete">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cn-toast" id="toast"></div>
+  <script src="/static/app.js?v=20261208c"></script>
+</body>
+</html>
